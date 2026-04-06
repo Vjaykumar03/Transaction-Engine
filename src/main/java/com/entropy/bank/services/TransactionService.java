@@ -26,6 +26,10 @@ public class TransactionService {
     var receiver = accountRepository.
         findById(request.getReceiverId()).orElseThrow();
 
+    if (transactionRepository
+        .findByIdempotencyKey(request.getIdempotencyKey())
+        .orElse(null) != null) return;
+
     var transaction = new Transaction(
         request.getIdempotencyKey(),
         sender,
@@ -35,6 +39,6 @@ public class TransactionService {
     );
     transactionRepository.saveAndFlush(transaction);
 
-    transactionExecutor.execute(() -> processor.execute(transaction.getId()));
+    transactionExecutor.execute(() -> processor.process(transaction.getId()));
   }
 }
