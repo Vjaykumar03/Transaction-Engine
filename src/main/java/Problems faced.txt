@@ -1,0 +1,5 @@
+1. sql table creation due to unordered sequnce
+2. Generation.Sequence usage without generator even though mysql doesn't support
+3. non-insertable(automatic db generated) fields causing problems
+4. Concurrency issue in db- balance(field)
+
