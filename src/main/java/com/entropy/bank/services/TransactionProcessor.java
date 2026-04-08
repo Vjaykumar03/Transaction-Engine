@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 public class TransactionProcessor {
   private final TransactionRepository transactionRepo;
   private final LedgerEntryRepository ledgerEntryRepo;
-  private final EntityManager entityManager;
   private final IdempotencyKeyRepository idempotencyKeyRepository;
 
   @Transactional
