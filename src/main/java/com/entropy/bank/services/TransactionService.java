@@ -3,9 +3,12 @@ package com.entropy.bank.services;
 import com.entropy.bank.dtos.AccountsDto;
 import com.entropy.bank.dtos.TransactionRequest;
 import com.entropy.bank.entities.Account;
+import com.entropy.bank.entities.IdempotencyKey;
+import com.entropy.bank.entities.IdempotencyKeyStatus;
 import com.entropy.bank.entities.Transaction;
 import com.entropy.bank.enums.TransactionStatus;
 import com.entropy.bank.repositories.AccountRepository;
+import com.entropy.bank.repositories.IdempotencyKeyRepository;
 import com.entropy.bank.repositories.TransactionRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -23,39 +26,46 @@ public class TransactionService {
   private final ExecutorService transactionExecutor;
   private final TransactionRepository transactionRepository;
   private final AccountRepository accountRepository;
+  private final IdempotencyKeyRepository idempotencyKeyRepository;
 
   @Transactional
   public TransactionStatus submitTransactionRequest(TransactionRequest request) {
 
-    var tx = transactionRepository
-        .findByIdempotencyKey(request.getIdempotencyKey())
+    var key = idempotencyKeyRepository
+        .findById(request.getIdempotencyKey())
         .orElse(null);
 
-    if (tx.getStatus() != null) return tx.getStatus();
+    if (key != null) return key.getTransaction().getStatus();
 
     var accounts = getAccounts(request);
 
     var sender = accounts.getSender();
     var receiver = accounts.getReceiver();
 
-    var transaction = new Transaction(
-        request.getIdempotencyKey(),
+    var tx = new Transaction(
         sender,
         receiver,
         request.getAmount(),
         TransactionStatus.SUBMITTED
     );
 
+    var idempotencyKey = new IdempotencyKey(
+        request.getIdempotencyKey(),
+        tx,
+        IdempotencyKeyStatus.IN_PROGRESS
+    );
+
     try {
-      transactionRepository.save(transaction);
+      transactionRepository.save(tx);
+      idempotencyKeyRepository.save(idempotencyKey);
     } catch (Exception e) {
       System.out.println(e.getMessage());
       return TransactionStatus.FAILED;
     }
 
-    transactionExecutor.execute(() -> processor.process(transaction.getId()));
+    transactionExecutor.execute(() -> processor.process(tx.getId()));
 
-    return transaction.getStatus();
+    return tx.getStatus();
   }
 
   private AccountsDto getAccounts(TransactionRequest req) {

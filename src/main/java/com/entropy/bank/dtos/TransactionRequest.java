@@ -8,6 +8,7 @@ import lombok.Data;
 import org.springframework.validation.annotation.Validated;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Data
 public class TransactionRequest {
@@ -25,6 +26,6 @@ public class TransactionRequest {
   @Positive(message = "amount cannot be negative")
   private BigDecimal amount;
 
-  @NotBlank
-  private String idempotencyKey;
+//  @NotBlank
+  private UUID idempotencyKey;
 }

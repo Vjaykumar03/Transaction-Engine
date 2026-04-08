@@ -9,6 +9,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @NoArgsConstructor
 @Getter
@@ -20,9 +21,6 @@ public class Transaction {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "id")
   private Long id;
-
-  @Column(name = "idempotency_key")
-  private String idempotencyKey;
 
   @ManyToOne
   @JoinColumn(name = "from_account_id")
@@ -57,12 +55,10 @@ public class Transaction {
   @Column(name = "updated_at", insertable = false, nullable = false)
   private LocalDateTime updatedAt;
 
-  public Transaction(String idempotencyKey,
-                     Account sender,
+  public Transaction(Account sender,
                      Account receiver,
                      BigDecimal amount,
                      TransactionStatus status) {
-    this.idempotencyKey = idempotencyKey;
     this.sender = sender;
     this.receiver = receiver;
     this.amount = amount;

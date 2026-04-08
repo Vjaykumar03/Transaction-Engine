@@ -36,5 +36,4 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
       """)
   Optional<Transaction> findByIdForUpdate(@Param("id") Long id);
 
-  Optional<Transaction> findByIdempotencyKey(String idempotencyKey);
 }
