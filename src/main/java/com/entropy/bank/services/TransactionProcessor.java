@@ -18,10 +18,14 @@ public class TransactionProcessor {
   public void process(Long id) {
     var tx = transactionRepo.findByIdForUpdate(id).orElseThrow();
     if (tx.getStatus() == TransactionStatus.SUCCESS) return;
-
-    var entries = tx.execute();
-
-    ledgerEntryRepo.saveAll(entries);
-    transactionRepo.save(tx);
+    tx.setStatus(TransactionStatus.RUNNING);
+    try {
+      var entries = tx.execute();
+      ledgerEntryRepo.saveAll(entries);
+      transactionRepo.save(tx);
+    } catch (Exception e) {
+      System.out.println(e.getMessage());
+      tx.setStatus(TransactionStatus.FAILED);
+    }
   }
 }

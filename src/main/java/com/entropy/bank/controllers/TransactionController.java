@@ -18,9 +18,9 @@ public class TransactionController {
   private final TransactionService transactionService;
 
   @PostMapping
-  public ResponseEntity<Void> transaction(
+  public ResponseEntity<?> transaction(
       @Valid @RequestBody TransactionRequest request) {
-    transactionService.submitTransactionRequest(request);
-    return ResponseEntity.status(HttpStatus.CREATED).build();
+    var status = transactionService.submitTransactionRequest(request);
+    return ResponseEntity.status(HttpStatus.CREATED).body(status);
   }
 }
