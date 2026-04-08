@@ -1,6 +1,5 @@
 package com.entropy.bank.services;
 
-import com.entropy.bank.dtos.AccountsDto;
 import com.entropy.bank.dtos.TransactionRequest;
 import com.entropy.bank.entities.Account;
 import com.entropy.bank.entities.AccountNumberSeq;
